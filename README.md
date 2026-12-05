@@ -53,6 +53,4 @@ SVC has the highest accuracy (82.68%), and the Decision Tree has the highest F1 
 
 **Noise.** One passenger on 179 test rows is about 0.56 points. The SVC–DT accuracy gap is one passenger, the LR–SVC gap is about three, and the DT–SVC F1 gap is under one passenger. On this split, I can't tell whether DT is really better than SVC.
 
-**Conclusion.** No model is carried forward. Level 3 is not part of this submission, so the Level 2 comparison on this split is the final result. Neither DT nor SVC can be called the better model from this data.
-
 **Limits.** All models use default parameters with no tuning. One split can't show whether the ranking would hold on other data.
