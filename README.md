@@ -54,3 +54,38 @@ SVC has the highest accuracy (82.68%), and the Decision Tree has the highest F1 
 **Noise.** One passenger on 179 test rows is about 0.56 points. The SVC–DT accuracy gap is one passenger, the LR–SVC gap is about three, and the DT–SVC F1 gap is under one passenger. On this split, I can't tell whether DT is really better than SVC.
 
 **Limits.** All models use default parameters with no tuning. One split can't show whether the ranking would hold on other data.
+
+
+## Level 3: Feature engineering, cross-validation, and tuning
+
+**Engineered features.**
+- **Family_Size:** `SibSp + Parch + 1`, grouped into Alone (1), Small family (2 to 4), and Large family (5 and up). The groups follow the survival rates on the training set, where survival drops sharply at family size 5.
+- **Child:** 1 if `Age < 13`, otherwise 0. On the training set, children have a 60% survival rate against about 36% for everyone else.
+
+Both features are built with the same rule on the training and test sets. The age and fare columns are scaled with a scaler fitted on the training set only.
+
+**Cross-validation.** All scores come from 10-fold cross-validation on the training set (`cv=10`, `scoring='accuracy'`). The test set is not used for any choice in this level.
+
+**Before and after the features.** Each model was scored on the base features and on the engineered features, using the same folds.
+
+| Model | Base features | Engineered features |
+|---|---|---|
+| LogisticRegression | 0.7921 ± 0.0434 | 0.7936 ± 0.0434 |
+| SVC | 0.8217 ± 0.0334 | 0.8259 ± 0.0328 |
+| DecisionTree | 0.7797 ± 0.0565 | 0.7824 ± 0.0600 |
+
+The engineered features changed each score by less than half a point, which is well inside the spread. They did not produce a measurable improvement on this data.
+
+**Hyperparameter tuning.** Each model was tuned with `GridSearchCV` (`cv=10`, `scoring='accuracy'`) on the engineered features.
+
+| Model | Best parameters | Untuned (engineered) | Tuned |
+|---|---|---|---|
+| LogisticRegression | C=1, penalty=l1 | 0.7936 ± 0.0434 | 0.7978 ± 0.0377 |
+| SVC | C=1, kernel=rbf, gamma=auto | 0.8259 ± 0.0328 | 0.8273 ± 0.0327 |
+| DecisionTree | criterion=gini, max_depth=5, min_samples_leaf=5 | 0.7824 ± 0.0600 | 0.8258 ± 0.0427 |
+
+Tuning helped the decision tree the most (about 4 points). It barely changed LR and SVC.
+
+**Conclusion.** The engineered features and tuning did not produce a clear gain over the untuned models. SVC and the tuned decision tree are tied within the noise of this data, and SVC has the smaller spread, so it is the most stable choice. LR trails by about 3 points, roughly one standard deviation, so the gap is suggestive, not conclusive.
+
+**Limits.** All results come from one training set with 712 rows. The engineered features were chosen from training-set survival rates, and the test set was used only once, for the final evaluation. The conclusions would need a larger sample to confirm.
